@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Result Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.js"></script>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .print\:hidden { print-color-adjust: exact; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-800">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <header class="rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm backdrop-blur sm:p-8">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex items-center gap-4">
+            <div class="h-14 w-14 overflow-hidden rounded-2xl bg-white shadow-lg">
+              <img src="aktu images.png" alt="AKTU Logo" class="h-full w-full object-cover" />
+            </div>
+            <div>
+              <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-600">Academic Records</p>
+              <h1 class="text-2xl font-bold sm:text-3xl">AKTU</h1>
+              <p class="text-sm text-slate-500">Verified Student Result Portal</p>
+            </div>
+          </div>
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            <p class="font-semibold">Secure & Official</p>
+            <p>Results available online with document verification</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="mt-8 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+        <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="mb-6">
+            <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-600">Verification Dashboard</p>
+            <h2 class="mt-2 text-2xl font-bold">Check Student Result</h2>
+            <p class="mt-2 text-sm text-slate-500">Enter the student details to view the result.</p>
+          </div>
+
+          <form id="resultForm" class="space-y-5">
+            <div>
+              <label for="fullName" class="mb-2 block text-sm font-medium text-slate-700">Full Name</label>
+              <input id="fullName" name="fullName" type="text" required class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-500 focus:bg-white" placeholder="Enter student full name" />
+            </div>
+
+            <div>
+              <label for="dob" class="mb-2 block text-sm font-medium text-slate-700">Date of Birth</label>
+              <input id="dob" name="dob" type="date" required class="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 outline-none transition focus:border-indigo-500 focus:bg-white" />
+            </div>
+
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+              <button type="submit" class="rounded-2xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-indigo-200 transition hover:bg-indigo-700">
+                View Result
+              </button>
+              <button type="button" id="resetBtn" class="rounded-2xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
+                Reset
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section id="resultPanel" class="hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="flex flex-col gap-4 border-b border-slate-200 pb-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold uppercase tracking-[0.25em] text-indigo-600">Result Summary</p>
+                <h3 id="studentNameDisplay" class="mt-1 text-2xl font-bold">Student Name</h3>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">
+                <span id="statusBadge">PASS</span>
+              </div>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-3">
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-xs uppercase tracking-[0.25em] text-slate-500">DOB</p>
+                <p id="dobDisplay" class="mt-1 font-semibold">--</p>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-xs uppercase tracking-[0.25em] text-slate-500">Roll Number</p>
+                <p id="rollDisplay" class="mt-1 font-semibold">--</p>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4">
+                <p class="text-xs uppercase tracking-[0.25em] text-slate-500">Overall CGPA</p>
+                <p id="cgpaDisplay" class="mt-1 font-semibold">--</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 grid gap-6 xl:grid-cols-2">
+            <div>
+              <h4 class="mb-3 text-lg font-semibold">Semester 1 Results</h4>
+              <div class="overflow-hidden rounded-2xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Subject</th>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Marks</th>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody id="semester1Body" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+              </div>
+              <div class="mt-3 rounded-2xl bg-indigo-50 p-3 text-sm font-semibold text-indigo-700">SGPA: <span id="sgpa1Display">--</span></div>
+            </div>
+
+            <div>
+              <h4 class="mb-3 text-lg font-semibold">Semester 2 Results</h4>
+              <div class="overflow-hidden rounded-2xl border border-slate-200">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                  <thead class="bg-slate-50">
+                    <tr>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Subject</th>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Marks</th>
+                      <th class="px-4 py-3 text-left font-semibold text-slate-600">Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody id="semester2Body" class="divide-y divide-slate-200 bg-white"></tbody>
+                </table>
+              </div>
+              <div class="mt-3 rounded-2xl bg-indigo-50 p-3 text-sm font-semibold text-indigo-700">SGPA: <span id="sgpa2Display">--</span></div>
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div class="flex-1">
+                <h4 class="text-lg font-semibold">Result Summary</h4>
+                <p class="mt-1 text-sm text-slate-500">The academic record is displayed above for easy review.</p>
+              </div>
+              <div class="flex flex-col gap-3 lg:min-w-[220px]">
+                <button type="button" id="printBtn" class="rounded-2xl bg-slate-800 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-900">
+                  Print Result
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const form = document.getElementById('resultForm');
+      const resultPanel = document.getElementById('resultPanel');
+      const resetBtn = document.getElementById('resetBtn');
+      const printBtn = document.getElementById('printBtn');
+
+      const semester1 = [
+        { subject: 'Fundamental of Computers', marks: '78/100', grade: 'A' },
+        { subject: 'Mathematics-I', marks: '68/100', grade: 'A' },
+        { subject: 'Programming in C', marks: '70/100', grade: 'A' },
+        { subject: 'COA', marks: '79/100', grade: 'B+' },
+        { subject: 'English Communication', marks: '75/100', grade: 'A' }
+      ];
+
+      const semester2 = [
+        { subject: 'Mathematics-II', marks: '74/100', grade: 'A' },
+        { subject: 'Data Structures', marks: '70/100', grade: 'A' },
+        { subject: 'DBMS', marks: '68/100', grade: 'B' },
+        { subject: 'OOPs', marks: '77/100', grade: 'A' },
+        { subject: 'Computer Networks', marks: '73/100', grade: 'A' }
+      ];
+
+      function populateTable(bodyId, rows) {
+        const tbody = document.getElementById(bodyId);
+        tbody.innerHTML = rows.map((row) => `
+          <tr>
+            <td class="px-4 py-3 text-slate-700">${row.subject}</td>
+            <td class="px-4 py-3 text-slate-700">${row.marks}</td>
+            <td class="px-4 py-3 text-slate-700">${row.grade}</td>
+          </tr>
+        `).join('');
+      }
+
+      function normalizeDob(value) {
+        if (!value) return '';
+        const trimmed = value.trim();
+        const slashMatch = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (slashMatch) {
+          const [, dd, mm, yyyy] = slashMatch;
+          return `${yyyy}-${mm}-${dd}`;
+        }
+        return trimmed;
+      }
+
+      function showResult(name, dob, rollNumber, cgpa, status, sgpa1, sgpa2) {
+        document.getElementById('studentNameDisplay').textContent = name;
+        document.getElementById('dobDisplay').textContent = dob;
+        document.getElementById('rollDisplay').textContent = rollNumber;
+        document.getElementById('cgpaDisplay').textContent = cgpa;
+        document.getElementById('statusBadge').textContent = status;
+        document.getElementById('sgpa1Display').textContent = sgpa1;
+        document.getElementById('sgpa2Display').textContent = sgpa2;
+        populateTable('semester1Body', semester1);
+        populateTable('semester2Body', semester2);
+        resultPanel.classList.remove('hidden');
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById('fullName').value.trim();
+        const dob = document.getElementById('dob').value;
+
+        if (!name || !dob) {
+          alert('Please complete all fields.');
+          return;
+        }
+
+        const normalizedDob = normalizeDob(dob);
+        const allowedName = 'anushka sahu';
+        const allowedDob = '2003-01-09';
+
+        if (name.toLowerCase() !== allowedName || normalizedDob !== allowedDob) {
+          resultPanel.classList.add('hidden');
+          alert('Error: Name and DOB do not match the authorized student.');
+          return;
+        }
+
+        const rollNumber = '2582056';
+        const cgpa = '7.75';
+        const status = 'PASS';
+        const sgpa1 = '7.9';
+        const sgpa2 = '7.6';
+
+        showResult(name, dob, rollNumber, cgpa, status, sgpa1, sgpa2);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        resultPanel.classList.add('hidden');
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+    </script>
+  </body>
+</html>
